@@ -1,0 +1,627 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .hero-section {
+            padding: 80px 0;
+            text-align: center;
+        }
+        .card {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            margin-bottom: 25px;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .tech-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        .btn-elearnx {
+            background: var(--accent);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+        }
+        .btn-elearnx:hover {
+            background: white;
+            color: var(--accent);
+            transform: scale(1.05);
+        }
+        .progress-card {
+            height: 100%;
+            border-left: 4px solid var(--accent);
+        }
+        .progress-bar-custom {
+            height: 20px;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            border-radius: 10px;
+            background: linear-gradient(90deg, var(--accent), #ff6b9d);
+            transition: width 1s ease-in-out;
+        }
+        .database-card {
+            border: 2px dashed rgba(255, 255, 255, 0.3);
+        }
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border-left: 4px solid var(--primary);
+        }
+        .cassandra-color {
+            color: #4361ee;
+        }
+        .redis-color {
+            color: #dc3545;
+        }
+        .update-animation {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .stat-card {
+            text-align: center;
+            padding: 20px;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap fa-2x me-2"></i>
+                <span class="h2">E-LearnX</span>
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Accueil</a>
+                <a class="nav-link" href="/cours/list">Cours</a>
+                <a class="nav-link active" href="/demo/progression">Progression</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-3 fw-bold mb-4">📈 Démonstration Progression</h1>
+            <p class="lead fs-4 mb-5">{{ scenario }}</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card p-4">
+                        <h3 class="text-center mb-4">
+                            <i class="fas fa-chart-line me-2 text-success"></i>Suivi de progression en temps réel
+                        </h3>
+                        <p class="text-center">
+                            Mise à jour simultanée dans <span class="cassandra-color">Cassandra</span> (persistance) 
+                            et <span class="redis-color">Redis</span> (cache) pour des performances optimales
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulation de progression -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">🎯 Simulation de progression d'apprenant</h2>
+            
+            <div class="row mb-5">
+                <div class="col-md-8 offset-md-2">
+                    <div class="card p-4">
+                        <div class="text-center mb-4">
+                            <h4 id="cours-titre">Introduction à Cassandra</h4>
+                            <p class="text-muted">Apprenant: Jean Dupont</p>
+                        </div>
+                        
+                        <!-- Barre de progression interactive -->
+                        <div class="mb-4">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Progression actuelle</span>
+                                <span id="progression-value" class="fw-bold">30%</span>
+                            </div>
+                            <div class="progress-bar-custom mb-3">
+                                <div id="progression-bar" class="progress-fill" style="width: 30%"></div>
+                            </div>
+                            
+                            <div class="d-flex justify-content-between">
+                                <button class="btn btn-sm btn-outline-light" onclick="updateProgression(-10)">
+                                    <i class="fas fa-minus me-1"></i>-10%
+                                </button>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-outline-success" onclick="updateProgression(10)">
+                                        +10%
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-warning" onclick="updateProgression(25)">
+                                        +25%
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-danger" onclick="updateProgression(50)">
+                                        +50%
+                                    </button>
+                                </div>
+                                <button class="btn btn-sm btn-outline-light" onclick="updateProgression(100)">
+                                    Compléter <i class="fas fa-check ms-1"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Bouton de mise à jour -->
+                        <div class="text-center">
+                            <button class="btn btn-elearnx btn-lg" onclick="simulerMiseAJour()">
+                                <i class="fas fa-sync-alt me-2"></i>Simuler la mise à jour
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Flux de données -->
+            <div class="row g-4">
+                <div class="col-md-6">
+                    <div class="card database-card p-4">
+                        <div class="text-center mb-4">
+                            <div class="tech-icon cassandra-color">
+                                <i class="fas fa-database"></i>
+                            </div>
+                            <h4>Cassandra</h4>
+                            <p class="text-muted">Stockage persistant</p>
+                        </div>
+                        
+                        <div class="code-block mb-3">
+                            <span class="cassandra-color">-- Mise à jour progression</span><br>
+                            UPDATE progression <br>
+                            SET progression = <span id="cassandra-value">30</span>,<br>
+                            &nbsp;&nbsp;date_maj = toTimestamp(now())<br>
+                            WHERE id_apprenant = 'apprenant_123'<br>
+                            AND id_cours = 'cours_456';
+                        </div>
+                        
+                        <div id="cassandra-status" class="alert alert-info bg-transparent border-info">
+                            <i class="fas fa-clock me-2"></i>Dernière mise à jour: En attente...
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card database-card p-4">
+                        <div class="text-center mb-4">
+                            <div class="tech-icon redis-color">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h4>Redis</h4>
+                            <p class="text-muted">Cache mémoire</p>
+                        </div>
+                        
+                        <div class="code-block mb-3">
+                            <span class="redis-color"># Mise à jour cache</span><br>
+                            SETEX progression:apprenant_123:cours_456 <br>
+                            &nbsp;&nbsp;300 <span class="text-warning">{</span><br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;"progression": <span id="redis-value">30</span>,<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;"date_maj": "2024-01-15T10:30:00Z",<br>
+                            &nbsp;&nbsp;&nbsp;&nbsp;"timestamp": <span id="redis-timestamp">0</span><br>
+                            <span class="text-warning">}</span>
+                        </div>
+                        
+                        <div id="redis-status" class="alert alert-warning bg-transparent border-warning">
+                            <i class="fas fa-clock me-2"></i>Dernière mise à jour: En attente...
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistiques -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">📊 Impact sur les performances</h2>
+            
+            <div class="row g-4">
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="cache-hit-rate">92%</div>
+                        <p>Taux de succès cache</p>
+                        <small>Grâce à Redis</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="response-time">3ms</div>
+                        <p>Temps de réponse</p>
+                        <small>Pour consulter la progression</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="update-time">15ms</div>
+                        <p>Mise à jour</p>
+                        <small>Cassandra + Redis</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="stat-number" id="users-count">1,250</div>
+                        <p>Apprenants actifs</p>
+                        <small>Suivi en temps réel</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scénario complet -->
+    <section class="py-5">
+        <div class="container">
+            <div class="card p-5">
+                <h2 class="text-center mb-4">🔄 Scénario complet de synchronisation</h2>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-user-graduate me-2 text-primary"></i>Côté Apprenant</h5>
+                            <ol class="mt-3">
+                                <li class="mb-2">L'apprenant termine un module vidéo</li>
+                                <li class="mb-2">La progression est mise à jour dans l'interface</li>
+                                <li class="mb-2">Une requête API est envoyée au serveur</li>
+                                <li>Confirmation instantanée grâce à Redis</li>
+                            </ol>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-server me-2 text-info"></i>Côté Serveur</h5>
+                            <ol class="mt-3">
+                                <li class="mb-2">Réception de la nouvelle progression</li>
+                                <li class="mb-2">Validation des données</li>
+                                <li class="mb-2"><strong class="cassandra-color">Écriture dans Cassandra</strong> (persistance)</li>
+                                <li><strong class="redis-color">Mise à jour du cache Redis</strong> (performance)</li>
+                            </ol>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-database me-2 cassandra-color"></i>Avantages Cassandra</h5>
+                            <ul class="mt-3">
+                                <li class="mb-2"><strong>Persistance garantie</strong> - Données jamais perdues</li>
+                                <li class="mb-2"><strong>Scalabilité horizontale</strong> - Supporte des milliers d'apprenants</li>
+                                <li class="mb-2"><strong>Haute disponibilité</strong> - Réplication automatique</li>
+                                <li><strong>Consistance éventuelle</strong> - Optimisé pour écritures</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-bolt me-2 redis-color"></i>Avantages Redis</h5>
+                            <ul class="mt-3">
+                                <li class="mb-2"><strong>Performances extrêmes</strong> - 1-5ms de latence</li>
+                                <li class="mb-2"><strong>Expérience utilisateur</strong> - Mise à jour instantanée</li>
+                                <li class="mb-2"><strong>Réduction charge</strong> - Moins de requêtes à Cassandra</li>
+                                <li><strong>Statistiques temps réel</strong> - Dashboard live</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button class="btn btn-elearnx" onclick="lancerScenarioComplet()">
+                        <i class="fas fa-play me-2"></i>Lancer le scénario complet
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Journal des événements -->
+    <section class="py-5">
+        <div class="container">
+            <h3 class="text-center mb-4"><i class="fas fa-history me-2"></i>Journal des opérations</h3>
+            
+            <div class="card">
+                <div class="card-body">
+                    <div id="event-log" class="bg-dark p-3 rounded" style="height: 200px; overflow-y: auto;">
+                        <div class="text-muted small">En attente d'événements...</div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <button class="btn btn-sm btn-outline-light" onclick="effacerJournal()">
+                            <i class="fas fa-trash me-2"></i>Effacer le journal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Retour à l'accueil -->
+    <section class="py-5">
+        <div class="container text-center">
+            <a href="/" class="btn btn-elearnx btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center">
+        <div class="container">
+            <div class="mb-3">
+                <span class="badge bg-primary fs-6 me-2">Cassandra</span>
+                <span class="badge bg-danger fs-6 me-2">Redis</span>
+                <span class="badge bg-success fs-6 me-2">FastAPI</span>
+                <span class="badge bg-warning fs-6">Python 3.11</span>
+            </div>
+            <p class="mb-0 opacity-75">Mini Projet NoSQL - Plateforme E-Learning Distribuée</p>
+            <small class="opacity-50">© 2025 E-LearnX - Démonstration Cassandra + Redis</small>
+        </div>
+    </footer>
+
+    <script>
+        // Variables de simulation
+        let progressionActuelle = 30;
+        let miseAJourEnCours = false;
+        let evenementId = 1;
+        
+        function logEvenement(message, type = 'info') {
+            const logDiv = document.getElementById('event-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const types = {
+                'info': 'text-info',
+                'success': 'text-success',
+                'warning': 'text-warning',
+                'danger': 'text-danger',
+                'cassandra': 'cassandra-color',
+                'redis': 'redis-color'
+            };
+            
+            const logEntry = `<div class="${types[type] || 'text-info'} small">
+                <strong>#${evenementId++}</strong> [${timestamp}] ${message}
+            </div>`;
+            logDiv.innerHTML = logEntry + logDiv.innerHTML;
+            
+            // Limiter à 15 entrées
+            const entries = logDiv.querySelectorAll('div');
+            if (entries.length > 15) {
+                entries[entries.length - 1].remove();
+            }
+            
+            // Auto-scroll
+            logDiv.scrollTop = 0;
+        }
+        
+        function updateProgression(valeur) {
+            if (miseAJourEnCours) return;
+            
+            const nouvelleProgression = Math.min(100, Math.max(0, progressionActuelle + valeur));
+            progressionActuelle = nouvelleProgression;
+            
+            // Mettre à jour l'affichage
+            document.getElementById('progression-value').textContent = nouvelleProgression + '%';
+            document.getElementById('progression-bar').style.width = nouvelleProgression + '%';
+            
+            // Mettre à jour les valeurs dans les code blocks
+            document.getElementById('cassandra-value').textContent = nouvelleProgression;
+            document.getElementById('redis-value').textContent = nouvelleProgression;
+            
+            logEvenement(`Progression modifiée: ${nouvelleProgression}%`, 'info');
+        }
+        
+        function simulerMiseAJour() {
+            if (miseAJourEnCours) return;
+            
+            miseAJourEnCours = true;
+            const progression = progressionActuelle;
+            
+            logEvenement(`🚀 Début de mise à jour vers ${progression}%`, 'success');
+            
+            // Animation Cassandra
+            const cassandraCard = document.querySelector('.database-card:nth-child(1)');
+            cassandraCard.classList.add('update-animation');
+            
+            setTimeout(() => {
+                // Mise à jour Cassandra
+                document.getElementById('cassandra-status').innerHTML = 
+                    `<i class="fas fa-check me-2 text-success"></i>Dernière mise à jour: ${new Date().toLocaleTimeString()}`;
+                cassandraCard.classList.remove('update-animation');
+                
+                logEvenement(`✅ Cassandra: Progression ${progression}% enregistrée`, 'cassandra');
+                
+                // Animation Redis
+                const redisCard = document.querySelector('.database-card:nth-child(2)');
+                redisCard.classList.add('update-animation');
+                
+                setTimeout(() => {
+                    // Mise à jour Redis
+                    const timestamp = Date.now();
+                    document.getElementById('redis-timestamp').textContent = timestamp;
+                    document.getElementById('redis-status').innerHTML = 
+                        `<i class="fas fa-bolt me-2 text-warning"></i>Dernière mise à jour: ${new Date().toLocaleTimeString()}`;
+                    redisCard.classList.remove('update-animation');
+                    
+                    logEvenement(`⚡ Redis: Cache mis à jour (timestamp: ${timestamp})`, 'redis');
+                    
+                    // Mettre à jour les statistiques
+                    updateStatistics();
+                    
+                    // Confirmation
+                    logEvenement(`🎉 Mise à jour complète! Données synchronisées entre Cassandra et Redis`, 'success');
+                    
+                    miseAJourEnCours = false;
+                    
+                    // Notification
+                    showNotification('Mise à jour réussie!', 'Les données ont été synchronisées entre Cassandra et Redis.');
+                    
+                }, 800);
+                
+            }, 800);
+        }
+        
+        function updateStatistics() {
+            // Simuler des statistiques améliorées
+            const cacheRate = 85 + Math.floor(Math.random() * 10);
+            const responseTime = 2 + Math.floor(Math.random() * 3);
+            const updateTime = 10 + Math.floor(Math.random() * 10);
+            const usersCount = 1250 + Math.floor(Math.random() * 50);
+            
+            document.getElementById('cache-hit-rate').textContent = cacheRate + '%';
+            document.getElementById('response-time').textContent = responseTime + 'ms';
+            document.getElementById('update-time').textContent = updateTime + 'ms';
+            document.getElementById('users-count').textContent = usersCount.toLocaleString();
+            
+            // Animation des statistiques
+            const stats = document.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                stat.classList.add('text-success');
+                setTimeout(() => stat.classList.remove('text-success'), 1000);
+            });
+        }
+        
+        function lancerScenarioComplet() {
+            logEvenement('🔄 Lancement du scénario complet de synchronisation...', 'warning');
+            
+            // Simuler une série de mises à jour
+            const etapes = [
+                { delai: 1000, progression: 40, message: "Apprenant termine le module 1" },
+                { delai: 2500, progression: 65, message: "Apprenant termine le module 2" },
+                { delai: 4000, progression: 85, message: "Apprenant termine le module 3" },
+                { delai: 5500, progression: 100, message: "Apprenant termine le cours!" }
+            ];
+            
+            let delaiCumulatif = 0;
+            
+            etapes.forEach((etape, index) => {
+                setTimeout(() => {
+                    // Mettre à jour la progression
+                    progressionActuelle = etape.progression;
+                    document.getElementById('progression-value').textContent = etape.progression + '%';
+                    document.getElementById('progression-bar').style.width = etape.progression + '%';
+                    
+                    logEvenement(etape.message, 'info');
+                    
+                    // Simuler la synchronisation
+                    setTimeout(() => {
+                        logEvenement(`✅ Cassandra: ${etape.progression}% sauvegardé`, 'cassandra');
+                        setTimeout(() => {
+                            logEvenement(`⚡ Redis: Cache synchronisé`, 'redis');
+                            
+                            // Dernière étape
+                            if (index === etapes.length - 1) {
+                                setTimeout(() => {
+                                    logEvenement('🎓 Cours terminé avec succès!', 'success');
+                                    showNotification('Félicitations!', 'Vous avez terminé le cours avec succès.');
+                                }, 500);
+                            }
+                        }, 500);
+                    }, 500);
+                    
+                }, delaiCumulatif);
+                
+                delaiCumulatif += etape.delai;
+            });
+        }
+        
+        function effacerJournal() {
+            document.getElementById('event-log').innerHTML = 
+                '<div class="text-muted small">Journal effacé. En attente de nouveaux événements...</div>';
+            evenementId = 1;
+        }
+        
+        function showNotification(titre, message) {
+            // Créer une notification toast
+            const toast = document.createElement('div');
+            toast.className = 'position-fixed bottom-0 end-0 p-3';
+            toast.style.zIndex = '1050';
+            toast.innerHTML = `
+                <div class="toast show" role="alert">
+                    <div class="toast-header bg-success text-white">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong class="me-auto">${titre}</strong>
+                        <button type="button" class="btn-close btn-close-white" onclick="this.parentElement.parentElement.remove()"></button>
+                    </div>
+                    <div class="toast-body bg-dark text-white">
+                        ${message}
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Supprimer automatiquement après 5 secondes
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    toast.remove();
+                }
+            }, 5000);
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            logEvenement('Démo Progression initialisée', 'info');
+            logEvenement('Utilisez les boutons pour modifier la progression', 'info');
+            logEvenement('Puis cliquez sur "Simuler la mise à jour"', 'info');
+            
+            // Initialiser les timestamps
+            document.getElementById('redis-timestamp').textContent = Date.now();
+            
+            // Animation des cartes
+            const cards = document.querySelectorAll('.database-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 300);
+            });
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

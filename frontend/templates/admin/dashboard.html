@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+            --danger: #e63946;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: white !important;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+        .badge-pill {
+            background: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        .table-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table-custom th {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+        }
+        .table-custom td {
+            border: none;
+            vertical-align: middle;
+        }
+        .btn-admin {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .btn-admin:hover {
+            background: #ff0676;
+            transform: scale(1.05);
+        }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .alert-badge {
+            background: var(--warning);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+        }
+        .progress-thin {
+            height: 8px;
+            border-radius: 4px;
+        }
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt fa-2x me-2"></i>
+                <span class="h2">E-LearnX Admin</span>
+            </a>
+            <div class="navbar-nav flex-row">
+                <div class="position-relative me-3">
+                    <a class="nav-link" href="/dashboard/admin/notifications">
+                        <i class="fas fa-bell fa-lg"></i>
+                        {% if notifications_count > 0 %}
+                        <span class="notification-badge">{{ notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+                <a class="nav-link active me-3" href="/dashboard/admin">
+                    <i class="fas fa-tachometer-alt me-1"></i>Dashboard
+                </a>
+                <a class="nav-link me-3" href="/dashboard/admin/utilisateurs">
+                    <i class="fas fa-users me-1"></i>Utilisateurs
+                </a>
+                <a class="nav-link me-3" href="/dashboard/admin/cours">
+                    <i class="fas fa-book me-1"></i>Cours
+                </a>
+                <a class="nav-link" href="/profile">
+                    <i class="fas fa-user-shield me-1"></i>Admin
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h1 class="mb-1">🛡️ Dashboard Administrateur</h1>
+                <p class="lead mb-0">Gestion complète de la plateforme E-LearnX</p>
+            </div>
+            <div class="text-end">
+                <small class="text-white-50 d-block">Dernière mise à jour: {{ last_update }}</small>
+                <button class="btn btn-admin btn-sm mt-1">
+                    <i class="fas fa-sync-alt me-1"></i> Actualiser
+                </button>
+            </div>
+        </div>
+        
+        <!-- Statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-book fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.total_cours }}</div>
+                    <p>Cours Totaux</p>
+                    <small class="text-success">+3 cette semaine</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-users fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.total_etudiants }}</div>
+                    <p>Étudiants</p>
+                    <small class="text-success">+42 cette semaine</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-euro-sign fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.total_revenus|int }}K</div>
+                    <p>Revenus Totaux</p>
+                    <small class="text-success">+12% ce mois</small>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-star fa-2x mb-3"></i>
+                    <div class="stat-number">4.7</div>
+                    <p>Note Moyenne</p>
+                    <small class="text-success">Sur 5.0</small>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Alertes et Actions -->
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="fas fa-exclamation-triangle me-2 text-warning"></i>Alertes Requérant une Action</h3>
+                <span class="alert-badge">{{ alerts_count }} alertes</span>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="card bg-transparent mb-3">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3">JS</div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Demandes Tuteurs</h6>
+                                    <small class="text-white-50">5 en attente d'approbation</small>
+                                </div>
+                                <a href="/dashboard/admin/tuteurs/pending" class="btn btn-sm btn-outline-light">
+                                    <i class="fas fa-eye"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-transparent mb-3">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3">RB</div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Remboursements</h6>
+                                    <small class="text-white-50">3 requêtes en attente</small>
+                                </div>
+                                <a href="/dashboard/admin/finances/refunds" class="btn btn-sm btn-outline-light">
+                                    <i class="fas fa-euro-sign"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card bg-transparent mb-3">
+                        <div class="card-body">
+                            <div class="d-flex align-items-center">
+                                <div class="user-avatar me-3">AB</div>
+                                <div class="flex-grow-1">
+                                    <h6 class="mb-1">Signalements</h6>
+                                    <small class="text-white-50">2 utilisateurs signalés</small>
+                                </div>
+                                <a href="/dashboard/admin/reports" class="btn btn-sm btn-outline-light">
+                                    <i class="fas fa-flag"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cours Populaires -->
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="fas fa-fire me-2 text-danger"></i>Cours les Plus Populaires</h3>
+                <a href="/dashboard/admin/cours/top" class="btn btn-admin btn-sm">
+                    <i class="fas fa-chart-bar me-1"></i>Voir tous
+                </a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Cours</th>
+                            <th>Tuteur</th>
+                            <th>Inscrits</th>
+                            <th>Revenus</th>
+                            <th>Note</th>
+                            <th>Statut</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cours in stats.cours_populaires %}
+                        <tr>
+                            <td>
+                                <strong>{{ cours.nom }}</strong><br>
+                                <small class="text-white-50">{{ cours.categorie }}</small>
+                            </td>
+                            <td>{{ cours.tuteur }}</td>
+                            <td>
+                                <span class="badge bg-info">{{ cours.inscrits }}</span>
+                            </td>
+                            <td>
+                                <strong>{{ cours.revenus }}€</strong>
+                            </td>
+                            <td>
+                                <i class="fas fa-star text-warning"></i>
+                                {{ cours.rating }}
+                            </td>
+                            <td>
+                                <span class="badge bg-success">Actif</span>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Activité Récente et Système -->
+        <div class="row">
+            <div class="col-md-8">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-history me-2"></i>Activité Récente</h3>
+                    <div class="activity-list">
+                        {% for activite in activite_recente %}
+                        <div class="card bg-transparent mt-3">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <div class="d-flex align-items-center">
+                                            {% if activite.type == 'Inscription' %}
+                                            <i class="fas fa-user-plus text-success me-2"></i>
+                                            {% elif activite.type == 'Achat' %}
+                                            <i class="fas fa-shopping-cart text-primary me-2"></i>
+                                            {% elif activite.type == 'Connexion' %}
+                                            <i class="fas fa-sign-in-alt text-info me-2"></i>
+                                            {% elif activite.type == 'Création' %}
+                                            <i class="fas fa-plus-circle text-warning me-2"></i>
+                                            {% else %}
+                                            <i class="fas fa-circle text-secondary me-2"></i>
+                                            {% endif %}
+                                            <div>
+                                                <h6 class="mb-1">{{ activite.type }}</h6>
+                                                <p class="mb-1">{{ activite.utilisateur }}</p>
+                                                {% if activite.montant %}
+                                                <span class="badge bg-success">{{ activite.montant }}</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <small class="text-white-50">{{ activite.date }}</small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="dashboard-card">
+                    <h3><i class="fas fa-server me-2"></i>Statut Système</h3>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>CPU</span>
+                            <span class="text-success">42%</span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar bg-success" style="width: 42%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Mémoire</span>
+                            <span class="text-warning">68%</span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar bg-warning" style="width: 68%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span>Disque</span>
+                            <span class="text-info">35%</span>
+                        </div>
+                        <div class="progress progress-thin">
+                            <div class="progress-bar bg-info" style="width: 35%"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-success bg-transparent border-success mt-4">
+                        <i class="fas fa-check-circle me-2"></i>
+                        Tous les systèmes fonctionnent normalement
+                    </div>
+                    
+                    <div class="mt-4">
+                        <small class="text-white-50">
+                            <i class="fas fa-database me-1"></i>
+                            Cassandra: <span class="text-success">En ligne</span>
+                        </small>
+                        <br>
+                        <small class="text-white-50">
+                            <i class="fas fa-bolt me-1"></i>
+                            Redis: <span class="text-success">En ligne</span>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Actions Rapides -->
+        <div class="dashboard-card">
+            <h3><i class="fas fa-bolt me-2 text-warning"></i>Actions Rapides</h3>
+            <div class="row text-center mt-3">
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/admin/utilisateurs/ajouter" class="btn btn-admin w-100">
+                        <i class="fas fa-user-plus fa-2x mb-2"></i><br>
+                        Ajouter Utilisateur
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/admin/cours/approuver" class="btn btn-admin w-100">
+                        <i class="fas fa-check-circle fa-2x mb-2"></i><br>
+                        Approuver Cours
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/admin/rapports" class="btn btn-admin w-100">
+                        <i class="fas fa-file-download fa-2x mb-2"></i><br>
+                        Générer Rapport
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/admin/systeme/logs" class="btn btn-admin w-100">
+                        <i class="fas fa-terminal fa-2x mb-2"></i><br>
+                        Voir Logs
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-4">
+            <a href="/" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+            <div>
+                <a href="/dashboard/admin/rapport-mensuel" class="btn btn-outline-light me-2">
+                    <i class="fas fa-file-pdf me-2"></i>PDF Mensuel
+                </a>
+                <a href="/dashboard/admin/settings" class="btn btn-outline-light">
+                    <i class="fas fa-cog me-2"></i>Paramètres
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Fonction d'actualisation
+        function refreshDashboard() {
+            fetch('/api/admin/refresh')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    }
+                });
+        }
+        
+        // Auto-refresh toutes les 5 minutes
+        setInterval(() => {
+            refreshDashboard();
+        }, 300000);
+        
+        // Vérification du statut système
+        function checkSystemStatus() {
+            fetch('/api/system/status')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.status !== 'healthy') {
+                        showAlert('Alerte système: ' + data.message, 'danger');
+                    }
+                });
+        }
+        
+        function showAlert(message, type) {
+            const alertDiv = document.createElement('div');
+            alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed top-0 end-0 m-3`;
+            alertDiv.style.zIndex = '9999';
+            alertDiv.innerHTML = `
+                <strong>${type === 'danger' ? '⚠️ ' : 'ℹ️ '}</strong> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(alertDiv);
+        }
+        
+        // Vérifier le statut au chargement
+        document.addEventListener('DOMContentLoaded', checkSystemStatus);
+        
+        // Bouton d'actualisation
+        document.querySelector('.btn-admin.btn-sm').addEventListener('click', refreshDashboard);
+        
+        // Simuler des mises à jour en temps réel
+        setInterval(() => {
+            const stats = document.querySelectorAll('.stat-number');
+            stats.forEach(stat => {
+                const current = parseInt(stat.textContent);
+                if (!isNaN(current) && current < 1000) {
+                    const newValue = current + Math.floor(Math.random() * 3);
+                    stat.textContent = newValue;
+                }
+            });
+        }, 10000);
+    </script>
+</body>
+</html>

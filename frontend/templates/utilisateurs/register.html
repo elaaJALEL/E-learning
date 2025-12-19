@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 0;
+        }
+        .register-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .btn-register {
+            background: var(--accent);
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: white;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-register:hover {
+            background: white;
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .form-control, .form-select {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px;
+        }
+        .form-control:focus, .form-select:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.25);
+        }
+        .form-control::placeholder, .form-select option:first-child {
+            color: rgba(255, 255, 255, 0.6);
+        }
+        .role-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid transparent;
+            border-radius: 15px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .role-card:hover, .role-card.active {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+        .role-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-7">
+                <div class="register-card">
+                    <div class="text-center mb-5">
+                        <a href="/" class="text-decoration-none">
+                            <i class="fas fa-graduation-cap fa-3x mb-3 text-white"></i>
+                            <h1 class="text-white">E-LearnX</h1>
+                        </a>
+                        <p class="text-white-50">Rejoignez notre communauté d'apprentissage</p>
+                    </div>
+                    
+                    <!-- Sélection du rôle -->
+                    {% if not role_preselection %}
+                    <div class="mb-5">
+                        <h4 class="text-center mb-4">Choisissez votre rôle</h4>
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="role-card" onclick="selectRole('apprenant')" id="role-apprenant">
+                                    <div class="role-icon text-primary">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    <h5>Apprenant</h5>
+                                    <p class="small text-white-50">Suivez des cours, progressez à votre rythme</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="role-card" onclick="selectRole('tuteur')" id="role-tuteur">
+                                    <div class="role-icon text-success">
+                                        <i class="fas fa-chalkboard-teacher"></i>
+                                    </div>
+                                    <h5>Tuteur</h5>
+                                    <p class="small text-white-50">Créez des cours, partagez vos connaissances</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="role-card" onclick="selectRole('administrateur')" id="role-admin">
+                                    <div class="role-icon text-warning">
+                                        <i class="fas fa-cogs"></i>
+                                    </div>
+                                    <h5>Administrateur</h5>
+                                    <p class="small text-white-50">Gérez la plateforme, surveillez les statistiques</p>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="role" id="selected-role" value="">
+                    </div>
+                    {% endif %}
+                    
+                    <form method="POST" action="/register" id="register-form">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label">Nom complet</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0">
+                                            <i class="fas fa-user text-white-50"></i>
+                                        </span>
+                                        <input type="text" class="form-control border-start-0" name="nom" 
+                                               placeholder="Jean Dupont" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label">Email</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0">
+                                            <i class="fas fa-envelope text-white-50"></i>
+                                        </span>
+                                        <input type="email" class="form-control border-start-0" name="email" 
+                                               placeholder="votre@email.com" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label">Mot de passe</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0">
+                                            <i class="fas fa-lock text-white-50"></i>
+                                        </span>
+                                        <input type="password" class="form-control border-start-0" name="password" 
+                                               placeholder="Créez un mot de passe" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label">Confirmer le mot de passe</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text bg-transparent border-end-0">
+                                            <i class="fas fa-lock text-white-50"></i>
+                                        </span>
+                                        <input type="password" class="form-control border-start-0" name="confirm_password" 
+                                               placeholder="Confirmez le mot de passe" required>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Rôle présélectionné -->
+                        {% if role_preselection %}
+                        <div class="mb-4">
+                            <label class="form-label">Rôle</label>
+                            <div class="alert alert-info bg-transparent border-info">
+                                <i class="fas fa-info-circle me-2"></i>
+                                Inscription en tant que <strong>{{ role_preselection|title }}</strong>
+                                <input type="hidden" name="role" value="{{ role_preselection }}">
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="mb-4">
+                            <label class="form-label">Rôle</label>
+                            <select class="form-select" name="role" required>
+                                <option value="">Sélectionnez un rôle</option>
+                                {% for role in roles %}
+                                <option value="{{ role }}">{{ role|title }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        {% endif %}
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Niveau (optionnel)</label>
+                            <select class="form-select" name="niveau">
+                                <option value="">Sélectionnez votre niveau</option>
+                                <option value="debutant">Débutant</option>
+                                <option value="intermediaire">Intermédiaire</option>
+                                <option value="avance">Avancé</option>
+                                <option value="expert">Expert</option>
+                            </select>
+                        </div>
+                        
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                J'accepte les <a href="#" class="text-white">conditions d'utilisation</a> 
+                                et la <a href="#" class="text-white">politique de confidentialité</a>
+                            </label>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-register mb-4">
+                            <i class="fas fa-user-plus me-2"></i>Créer mon compte
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-white-50 mb-0">Déjà un compte?</p>
+                            <a href="/login" class="text-white fw-bold">
+                                <i class="fas fa-sign-in-alt me-1"></i>Se connecter
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <!-- Simulation Cassandra/Redis -->
+                    <div class="mt-5 pt-4 border-top border-white border-opacity-25">
+                        <h6 class="text-center mb-3">
+                            <i class="fas fa-database me-2 text-primary"></i>Simulation d'inscription
+                        </h6>
+                        <div class="alert alert-info bg-transparent border-info small">
+                            <p class="mb-2">À l'inscription, les données seraient:</p>
+                            <ol class="mb-0 ps-3">
+                                <li><strong>Cassandra:</strong> INSERT INTO apprenants/tuteurs (...) VALUES (...)</li>
+                                <li><strong>Redis:</strong> SETEX session:new_user, INCR stats:registrations</li>
+                                <li><strong>Cache:</strong> Invalidation des listes d'utilisateurs</li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="/" class="text-white-50">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Sélection du rôle avec les cartes
+        function selectRole(role) {
+            // Mettre à jour les cartes
+            document.querySelectorAll('.role-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            document.getElementById(`role-${role}`).classList.add('active');
+            
+            // Mettre à jour le select
+            document.querySelector('select[name="role"]').value = role;
+            document.getElementById('selected-role').value = role;
+        }
+        
+        // Si rôle présélectionné, activer la carte correspondante
+        {% if role_preselection %}
+        document.addEventListener('DOMContentLoaded', function() {
+            selectRole('{{ role_preselection }}');
+        });
+        {% endif %}
+        
+        // Simulation d'inscription
+        document.getElementById('register-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(this);
+            const role = formData.get('role') || 'apprenant';
+            
+            // Message de succès
+            alert(`✅ Compte ${role} créé avec succès!\n\nEn production:\n1. Insertion dans Cassandra\n2. Création session Redis\n3. Redirection vers dashboard`);
+            
+            // Redirection vers le bon dashboard
+            let redirectUrl = '/dashboard/apprenant';
+            if (role === 'tuteur') redirectUrl = '/dashboard/tuteur';
+            if (role === 'administrateur') redirectUrl = '/dashboard/admin';
+            
+            setTimeout(() => {
+                window.location.href = redirectUrl;
+            }, 1500);
+        });
+    </script>
+</body>
+</html>

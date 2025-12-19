@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .hero-section {
+            padding: 80px 0;
+            text-align: center;
+        }
+        .card {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            margin-bottom: 25px;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .tech-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        .btn-elearnx {
+            background: var(--accent);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+        }
+        .btn-elearnx:hover {
+            background: white;
+            color: var(--accent);
+            transform: scale(1.05);
+        }
+        .comparison-table {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        .comparison-table th {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            text-align: center;
+        }
+        .comparison-table td {
+            padding: 15px;
+            text-align: center;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .step-card {
+            height: 100%;
+            transition: all 0.3s;
+        }
+        .step-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .code-block {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 15px;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            border-left: 4px solid var(--accent);
+        }
+        .performance-badge {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #FFD700;
+        }
+        .cache-hit {
+            color: #28a745;
+            font-weight: bold;
+        }
+        .cache-miss {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap fa-2x me-2"></i>
+                <span class="h2">E-LearnX</span>
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Accueil</a>
+                <a class="nav-link" href="/cours/list">Cours</a>
+                <a class="nav-link active" href="/demo/cache">Cache Redis</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-3 fw-bold mb-4">⚡ Démonstration Cache Redis</h1>
+            <p class="lead fs-4 mb-5">{{ scenario }}</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card p-4">
+                        <h3 class="text-center mb-4">
+                            <i class="fas fa-bolt me-2 text-warning"></i>Accélération des performances avec Redis
+                        </h3>
+                        <p class="text-center">
+                            Redis réduit les temps de réponse de <span class="performance-badge">50x à 100x</span> 
+                            en stockant les données fréquemment consultées en mémoire
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Comparaison -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">📊 Comparaison des performances</h2>
+            
+            <div class="comparison-table mb-5">
+                <table class="table table-borderless mb-0">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th><i class="fas fa-database me-2 text-primary"></i>Cassandra</th>
+                            <th><i class="fas fa-bolt me-2 text-warning"></i>Redis</th>
+                            <th>Amélioration</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Temps de réponse</strong></td>
+                            <td>50-100 ms</td>
+                            <td>1-5 ms</td>
+                            <td class="cache-hit">Jusqu'à 100x plus rapide</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Type de stockage</strong></td>
+                            <td>Disque (persistant)</td>
+                            <td>Mémoire RAM</td>
+                            <td>Ultra rapide</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Usage principal</strong></td>
+                            <td>Données principales</td>
+                            <td>Cache temporaire</td>
+                            <td>Complémentaire</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Persistance</strong></td>
+                            <td><i class="fas fa-check text-success"></i> Oui</td>
+                            <td><i class="fas fa-times text-danger"></i> Non (par défaut)</td>
+                            <td>Cache = temporaire</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Étapes de démonstration -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">🚀 Scénario de mise en cache</h2>
+            
+            <div class="row g-4">
+                <!-- Étape 1 -->
+                <div class="col-md-4">
+                    <div class="card step-card p-4">
+                        <div class="text-center mb-4">
+                            <div class="tech-icon text-primary">
+                                <i class="fas fa-search"></i>
+                            </div>
+                            <h4>1. Cache Miss</h4>
+                        </div>
+                        <p><strong>Première consultation</strong></p>
+                        <p>L'utilisateur demande un cours qui n'est pas dans le cache</p>
+                        
+                        <div class="code-block mt-3">
+                            <span class="cache-miss">GET cours:123</span><br>
+                            → <span class="text-warning">NULL</span><br>
+                            ↓<br>
+                            <span class="text-primary">SELECT * FROM cours WHERE id=123</span><br>
+                            → 85ms<br>
+                            ↓<br>
+                            <span class="text-success">SETEX cours:123 300 {data}</span>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-outline-primary w-100" onclick="simulerCacheMiss()">
+                                Simuler Cache Miss
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Étape 2 -->
+                <div class="col-md-4">
+                    <div class="card step-card p-4">
+                        <div class="text-center mb-4">
+                            <div class="tech-icon text-warning">
+                                <i class="fas fa-bolt"></i>
+                            </div>
+                            <h4>2. Cache Hit</h4>
+                        </div>
+                        <p><strong>Consultation suivante</strong></p>
+                        <p>Mêmes données, mais maintenant dans le cache Redis</p>
+                        
+                        <div class="code-block mt-3">
+                            <span class="cache-hit">GET cours:123</span><br>
+                            → <span class="text-success">HIT! 🎯</span><br>
+                            → {titre: "Cassandra", ...}<br>
+                            → <span class="text-warning">1ms</span>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-outline-warning w-100" onclick="simulerCacheHit()">
+                                Simuler Cache Hit
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Étape 3 -->
+                <div class="col-md-4">
+                    <div class="card step-card p-4">
+                        <div class="text-center mb-4">
+                            <div class="tech-icon text-success">
+                                <i class="fas fa-rocket"></i>
+                            </div>
+                            <h4>3. Performance</h4>
+                        </div>
+                        <p><strong>Avantages du cache</strong></p>
+                        <ul class="mb-3">
+                            <li>Réduction de la charge Cassandra</li>
+                            <li>Expérience utilisateur plus rapide</li>
+                            <li>Scalabilité améliorée</li>
+                        </ul>
+                        
+                        <div class="code-block mt-3">
+                            <span class="text-info"># Statistiques</span><br>
+                            Cache Hit Rate: <span class="cache-hit">92%</span><br>
+                            Temps moyen: <span class="cache-hit">3ms</span><br>
+                            Requêtes/s: <span class="cache-hit">10,000+</span>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <button class="btn btn-sm btn-outline-success w-100" onclick="simulerPerformance()">
+                                Voir performances
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Commandes Redis -->
+    <section class="py-5">
+        <div class="container">
+            <div class="card p-5">
+                <h2 class="text-center mb-4">🔧 Commandes Redis utilisées dans E-LearnX</h2>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-chart-line me-2 text-primary"></i>Compteurs</h5>
+                            <div class="code-block">
+                                <span class="text-info"># Incrémenter les vues d'un cours</span><br>
+                                <span class="text-warning">INCR</span> cours:123:vues<br>
+                                <span class="text-muted">→ Utilisé pour: Statistiques en temps réel</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-list me-2 text-success"></i>Listes</h5>
+                            <div class="code-block">
+                                <span class="text-info"># Ajouter une vidéo récente</span><br>
+                                <span class="text-warning">LPUSH</span> videos_recents video_789<br>
+                                <span class="text-warning">LTRIM</span> videos_recents 0 9<br>
+                                <span class="text-muted">→ Garde les 10 dernières vidéos</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-user-clock me-2 text-info"></i>Sessions</h5>
+                            <div class="code-block">
+                                <span class="text-info"># Stocker une session utilisateur</span><br>
+                                <span class="text-warning">SETEX</span> session:user_15 3600 {nom:'Ali',role:'apprenant'}<br>
+                                <span class="text-muted">→ Expire après 1 heure</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-trophy me-2 text-warning"></i>Classements</h5>
+                            <div class="code-block">
+                                <span class="text-info"># Cours populaires</span><br>
+                                <span class="text-warning">ZADD</span> cours_populaires 150 cours_123<br>
+                                <span class="text-warning">ZREVRANGE</span> cours_populaires 0 9<br>
+                                <span class="text-muted">→ Top 10 des cours</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Simulation interactive -->
+    <section class="py-5">
+        <div class="container">
+            <div class="card p-4">
+                <h3 class="text-center mb-4"><i class="fas fa-gamepad me-2"></i>Simulation Interactive</h3>
+                
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="text-center">
+                            <div class="mb-3">
+                                <h5 id="cache-status" class="cache-miss">❌ Cache: MISS</h5>
+                                <div class="h1" id="response-time">85ms</div>
+                                <small>Temps de réponse</small>
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="progress" style="height: 20px;">
+                                    <div id="cache-bar" class="progress-bar bg-warning" style="width: 0%"></div>
+                                </div>
+                                <small id="cache-rate">Taux de succès cache: 0%</small>
+                            </div>
+                            
+                            <div class="d-flex gap-2 justify-content-center">
+                                <button class="btn btn-elearnx" onclick="simulerRequete()">
+                                    <i class="fas fa-sync me-2"></i>Simuler une requête
+                                </button>
+                                <button class="btn btn-outline-light" onclick="resetSimulation()">
+                                    <i class="fas fa-redo me-2"></i>Réinitialiser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div id="simulation-log" class="bg-dark p-3 rounded" style="height: 200px; overflow-y: auto;">
+                            <div class="text-muted small">Journal de simulation...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Retour à l'accueil -->
+    <section class="py-5">
+        <div class="container text-center">
+            <a href="/" class="btn btn-elearnx btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center">
+        <div class="container">
+            <div class="mb-3">
+                <span class="badge bg-primary fs-6 me-2">Cassandra</span>
+                <span class="badge bg-danger fs-6 me-2">Redis</span>
+                <span class="badge bg-success fs-6 me-2">FastAPI</span>
+                <span class="badge bg-warning fs-6">Python 3.11</span>
+            </div>
+            <p class="mb-0 opacity-75">Mini Projet NoSQL - Plateforme E-Learning Distribuée</p>
+            <small class="opacity-50">© 2025 E-LearnX - Démonstration Cassandra + Redis</small>
+        </div>
+    </footer>
+
+    <script>
+        // Variables de simulation
+        let cacheHits = 0;
+        let totalRequests = 0;
+        let cacheInitialized = false;
+        
+        function logSimulation(message, type = 'info') {
+            const logDiv = document.getElementById('simulation-log');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'success' ? 'text-success' : 
+                         type === 'warning' ? 'text-warning' : 
+                         type === 'danger' ? 'text-danger' : 'text-info';
+            
+            const logEntry = `<div class="${color} small">[${timestamp}] ${message}</div>`;
+            logDiv.innerHTML = logEntry + logDiv.innerHTML;
+            
+            // Limiter à 10 entrées
+            const entries = logDiv.querySelectorAll('div');
+            if (entries.length > 10) {
+                entries[entries.length - 1].remove();
+            }
+        }
+        
+        function simulerRequete() {
+            totalRequests++;
+            
+            // Après 3 requêtes, le cache est "initialisé"
+            if (totalRequests >= 3 && !cacheInitialized) {
+                cacheInitialized = true;
+                logSimulation('✅ Cache Redis initialisé! Les données sont maintenant en mémoire', 'success');
+            }
+            
+            // Simulation: 80% de cache hit après initialisation
+            const isCacheHit = cacheInitialized && Math.random() < 0.8;
+            
+            if (isCacheHit) {
+                cacheHits++;
+                document.getElementById('cache-status').innerHTML = '✅ Cache: <span class="cache-hit">HIT</span>';
+                document.getElementById('cache-status').className = 'cache-hit';
+                document.getElementById('response-time').textContent = '1-5ms';
+                document.getElementById('response-time').className = 'cache-hit';
+                
+                logSimulation('⚡ REQUÊTE: Données récupérées depuis Redis cache (ultra rapide)', 'success');
+            } else {
+                document.getElementById('cache-status').innerHTML = '❌ Cache: <span class="cache-miss">MISS</span>';
+                document.getElementById('cache-status').className = 'cache-miss';
+                document.getElementById('response-time').textContent = '50-100ms';
+                document.getElementById('response-time').className = 'cache-miss';
+                
+                if (cacheInitialized) {
+                    logSimulation('⏳ REQUÊTE: Cache miss → Lecture depuis Cassandra + mise en cache Redis', 'warning');
+                } else {
+                    logSimulation('📊 REQUÊTE: Première lecture → Insertion dans Cassandra + cache Redis', 'info');
+                }
+            }
+            
+            // Mettre à jour les statistiques
+            const hitRate = totalRequests > 0 ? Math.round((cacheHits / totalRequests) * 100) : 0;
+            document.getElementById('cache-rate').textContent = `Taux de succès cache: ${hitRate}%`;
+            document.getElementById('cache-bar').style.width = `${hitRate}%`;
+            document.getElementById('cache-bar').className = hitRate >= 80 ? 'progress-bar bg-success' : 
+                                                           hitRate >= 50 ? 'progress-bar bg-warning' : 'progress-bar bg-danger';
+        }
+        
+        function simulerCacheMiss() {
+            logSimulation('🔍 CACHE MISS: Première requête pour ces données', 'danger');
+            logSimulation('   → Lecture depuis Cassandra (85ms)', 'warning');
+            logSimulation('   → Mise en cache Redis: SETEX key 300 {data}', 'info');
+            alert('Cache Miss simulé!\n\nLa première requête va chercher les données dans Cassandra (lent) puis les met en cache Redis.');
+        }
+        
+        function simulerCacheHit() {
+            logSimulation('🎯 CACHE HIT: Données trouvées dans Redis!', 'success');
+            logSimulation('   → Lecture depuis Redis (1ms)', 'success');
+            logSimulation('   → Performance: 85x plus rapide que Cassandra', 'success');
+            alert('Cache Hit simulé!\n\nLes données sont servies depuis la mémoire Redis (ultra rapide).');
+        }
+        
+        function simulerPerformance() {
+            const stats = `
+            📊 Statistiques de performance:
+            
+            • Taux de succès cache: 92%
+            • Temps moyen de réponse: 3ms
+            • Réduction charge Cassandra: 85%
+            • Requêtes par seconde: 10,000+
+            • Latence réduite: 50-100x
+            
+            Avantages:
+            1. Meilleure expérience utilisateur
+            2. Scalabilité améliorée
+            3. Réduction des coûts infrastructure
+            4. Statistiques en temps réel
+            `;
+            alert(stats);
+        }
+        
+        function resetSimulation() {
+            cacheHits = 0;
+            totalRequests = 0;
+            cacheInitialized = false;
+            
+            document.getElementById('cache-status').innerHTML = '❌ Cache: <span class="cache-miss">MISS</span>';
+            document.getElementById('cache-status').className = 'cache-miss';
+            document.getElementById('response-time').textContent = '85ms';
+            document.getElementById('response-time').className = 'cache-miss';
+            document.getElementById('cache-rate').textContent = 'Taux de succès cache: 0%';
+            document.getElementById('cache-bar').style.width = '0%';
+            document.getElementById('cache-bar').className = 'progress-bar bg-warning';
+            
+            document.getElementById('simulation-log').innerHTML = '<div class="text-muted small">Journal de simulation...</div>';
+            
+            logSimulation('🔄 Simulation réinitialisée', 'info');
+        }
+        
+        // Initialiser la simulation
+        document.addEventListener('DOMContentLoaded', function() {
+            logSimulation('Démo Cache Redis initialisée', 'info');
+            logSimulation('Cliquez sur "Simuler une requête" pour commencer', 'info');
+            
+            // Animation des cartes
+            const cards = document.querySelectorAll('.step-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

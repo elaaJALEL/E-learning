@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .hero-section {
+            padding: 80px 0;
+            text-align: center;
+        }
+        .card {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: white;
+            margin-bottom: 25px;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+        }
+        .tech-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+        .btn-elearnx {
+            background: var(--accent);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+            color: white;
+        }
+        .btn-elearnx:hover {
+            background: white;
+            color: var(--accent);
+            transform: scale(1.05);
+        }
+        .stat-card {
+            text-align: center;
+            padding: 25px;
+            height: 100%;
+        }
+        .stat-number {
+            font-size: 3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .stat-trend-up {
+            color: #28a745;
+        }
+        .stat-trend-down {
+            color: #dc3545;
+        }
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        .realtime-badge {
+            animation: pulse 2s infinite;
+            display: inline-block;
+        }
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        .redis-command {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #dc3545;
+            margin: 10px 0;
+        }
+        .data-stream {
+            border-left: 4px solid var(--accent);
+            padding-left: 15px;
+            margin: 15px 0;
+        }
+        .leaderboard-item {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s;
+        }
+        .leaderboard-item:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateX(5px);
+        }
+        .counter {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--accent);
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap fa-2x me-2"></i>
+                <span class="h2">E-LearnX</span>
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/">Accueil</a>
+                <a class="nav-link" href="/cours/list">Cours</a>
+                <a class="nav-link active" href="/demo/statistiques">Statistiques</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-3 fw-bold mb-4">📊 Démonstration Statistiques</h1>
+            <p class="lead fs-4 mb-5">{{ scenario }}</p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-10">
+                    <div class="card p-4">
+                        <h3 class="text-center mb-4">
+                            <i class="fas fa-chart-line me-2 text-warning"></i>Données en temps réel avec Redis
+                        </h3>
+                        <p class="text-center">
+                            <span class="realtime-badge badge bg-danger">EN DIRECT</span>
+                            Visualisation de données actualisées chaque seconde depuis Redis
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Statistiques en temps réel -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">⚡ Statistiques Live</h2>
+            
+            <div class="row g-4 mb-5">
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="tech-icon text-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div class="stat-number" id="active-users">0</div>
+                        <p>Utilisateurs actifs</p>
+                        <small class="stat-trend-up"><i class="fas fa-arrow-up me-1"></i> +12% aujourd'hui</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="tech-icon text-success">
+                            <i class="fas fa-play-circle"></i>
+                        </div>
+                        <div class="stat-number" id="total-views">0</div>
+                        <p>Vues totales</p>
+                        <small><i class="fas fa-sync-alt me-1"></i> Mis à jour à l'instant</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="tech-icon text-warning">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <div class="stat-number" id="courses-completed">0</div>
+                        <p>Cours terminés</p>
+                        <small class="stat-trend-up"><i class="fas fa-arrow-up me-1"></i> +8 cette heure</small>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card stat-card">
+                        <div class="tech-icon text-danger">
+                            <i class="fas fa-bolt"></i>
+                        </div>
+                        <div class="stat-number" id="cache-hit-rate">0%</div>
+                        <p>Cache Hit Rate</p>
+                        <small><i class="fas fa-server me-1"></i> Performance Redis</small>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Graphiques -->
+            <div class="row g-4">
+                <div class="col-md-8">
+                    <div class="card p-4">
+                        <h4 class="mb-4"><i class="fas fa-chart-bar me-2"></i>Activité en temps réel</h4>
+                        <div class="chart-container">
+                            <canvas id="activityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-4">
+                        <h4 class="mb-4"><i class="fas fa-trophy me-2"></i>Top 5 Cours</h4>
+                        <div id="top-courses">
+                            <!-- Rempli dynamiquement par JavaScript -->
+                            <div class="text-center py-4">
+                                <div class="spinner-border spinner-border-sm"></div>
+                                <p class="mt-2">Chargement des données...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Commandes Redis utilisées -->
+    <section class="py-5">
+        <div class="container">
+            <div class="card p-5">
+                <h2 class="text-center mb-4">🔧 Commandes Redis pour les statistiques</h2>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-chart-line me-2 text-success"></i>Compteurs incrémentiels</h5>
+                            <div class="redis-command">
+                                <span class="text-danger">INCR</span> stats:views:total<br>
+                                <span class="text-danger">INCRBY</span> stats:users:active 1<br>
+                                <span class="text-muted">→ Incrémente les compteurs en temps réel</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-sort-amount-up me-2 text-warning"></i>Classements (Sorted Sets)</h5>
+                            <div class="redis-command">
+                                <span class="text-danger">ZINCRBY</span> courses:popularity 1 "cassandra_course"<br>
+                                <span class="text-danger">ZREVRANGE</span> courses:popularity 0 4 WITHSCORES<br>
+                                <span class="text-muted">→ Top 5 des cours populaires</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-history me-2 text-info"></i>Données temporaires</h5>
+                            <div class="redis-command">
+                                <span class="text-danger">SETEX</span> stats:dashboard 5 "{updated_data}"<br>
+                                <span class="text-danger">GET</span> stats:dashboard<br>
+                                <span class="text-muted">→ Cache expire après 5 secondes</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-list-ol me-2 text-primary"></i>Listes d'activité</h5>
+                            <div class="redis-command">
+                                <span class="text-danger">LPUSH</span> activity:stream "user123 completed course"<br>
+                                <span class="text-danger">LTRIM</span> activity:stream 0 99<br>
+                                <span class="text-muted">→ 100 dernières activités</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button class="btn btn-elearnx" onclick="simulerFluxDonnees()">
+                        <i class="fas fa-play me-2"></i>Simuler un flux de données
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Flux de données en direct -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-4"><i class="fas fa-broadcast-tower me-2"></i>Flux de données en direct</h2>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="fas fa-database me-2 cassandra-color"></i>Cassandra (Stockage)</h5>
+                            <div class="data-stream">
+                                <small class="text-muted">Mise à jour toutes les 10 minutes:</small>
+                                <div class="mt-2">
+                                    <code>UPDATE statistics SET ... WHERE date = '2024-01-15'</code>
+                                </div>
+                                <div class="mt-2">
+                                    <strong>Avantage:</strong> Données persistantes pour rapports historiques
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-md-6">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="mb-3"><i class="fas fa-bolt me-2 redis-color"></i>Redis (Temps réel)</h5>
+                            <div class="data-stream">
+                                <small class="text-muted">Mise à jour à chaque événement:</small>
+                                <div class="mt-2">
+                                    <code>INCR stats:live:views</code><br>
+                                    <code>ZINCRBY leaderboard 1 user456</code>
+                                </div>
+                                <div class="mt-2">
+                                    <strong>Avantage:</strong> Données instantanées pour dashboards live
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Simulation de flux -->
+            <div class="card mt-4">
+                <div class="card-body">
+                    <h5 class="mb-3"><i class="fas fa-stream me-2 text-info"></i>Simulation d'événements</h5>
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <div class="counter" id="event-counter">0</div>
+                                <p>Événements simulés</p>
+                                <button class="btn btn-sm btn-outline-success" onclick="genererEvenement('vue')">
+                                    <i class="fas fa-eye me-1"></i>Nouvelle vue
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <div class="counter" id="user-counter">0</div>
+                                <p>Utilisateurs uniques</p>
+                                <button class="btn btn-sm btn-outline-primary" onclick="genererEvenement('user')">
+                                    <i class="fas fa-user-plus me-1"></i>Nouvel utilisateur
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="text-center mb-3">
+                                <div class="counter" id="course-counter">0</div>
+                                <p>Cours complétés</p>
+                                <button class="btn btn-sm btn-outline-warning" onclick="genererEvenement('completion')">
+                                    <i class="fas fa-graduation-cap me-1"></i>Nouveau diplômé
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3">
+                        <button class="btn btn-sm btn-elearnx" onclick="demarrerSimulationAuto()">
+                            <i class="fas fa-play me-1"></i>Démarrer simulation auto
+                        </button>
+                        <button class="btn btn-sm btn-outline-light ms-2" onclick="arreterSimulation()">
+                            <i class="fas fa-stop me-1"></i>Arrêter
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avantages de l'approche -->
+    <section class="py-5">
+        <div class="container">
+            <div class="card p-4">
+                <h3 class="text-center mb-4">🎯 Pourquoi Redis pour les statistiques?</h3>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-rocket me-2 text-success"></i>Performance extrême</h5>
+                            <ul>
+                                <li class="mb-2">Lecture/écriture en 1-5ms vs 50-100ms pour Cassandra</li>
+                                <li class="mb-2">Supporte des milliers d'opérations par seconde</li>
+                                <li>Dashboards qui se mettent à jour en temps réel</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-chart-pie me-2 text-primary"></i>Analyses enrichies</h5>
+                            <ul>
+                                <li class="mb-2">Classements dynamiques avec Sorted Sets</li>
+                                <li class="mb-2">Compteurs incrémentiels pour métriques</li>
+                                <li>Données agrégées disponibles instantanément</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <h5><i class="fas fa-server me-2 text-info"></i>Réduction de charge</h5>
+                            <ul>
+                                <li class="mb-2">Cassandra utilisé seulement pour la persistance</li>
+                                <li class="mb-2">Redis gère 90% des lectures de statistiques</li>
+                                <li>Scalabilité horizontale facile</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <h5><i class="fas fa-user-clock me-2 text-warning"></i>Expérience utilisateur</h5>
+                            <ul>
+                                <li class="mb-2">Notifications en temps réel</li>
+                                <li class="mb-2">Leaderboards live</li>
+                                <li>Feedback immédiat sur les actions</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Journal des événements Redis -->
+    <section class="py-5">
+        <div class="container">
+            <h3 class="text-center mb-4"><i class="fas fa-terminal me-2"></i>Journal des commandes Redis</h3>
+            
+            <div class="card">
+                <div class="card-body">
+                    <div id="redis-log" class="bg-dark p-3 rounded" style="height: 200px; overflow-y: auto; font-family: monospace; font-size: 0.9rem;">
+                        <div class="text-muted">$ En attente de commandes Redis...</div>
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <button class="btn btn-sm btn-outline-light" onclick="clearRedisLog()">
+                            <i class="fas fa-trash me-2"></i>Effacer le journal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Retour à l'accueil -->
+    <section class="py-5">
+        <div class="container text-center">
+            <a href="/" class="btn btn-elearnx btn-lg">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center">
+        <div class="container">
+            <div class="mb-3">
+                <span class="badge bg-primary fs-6 me-2">Cassandra</span>
+                <span class="badge bg-danger fs-6 me-2">Redis</span>
+                <span class="badge bg-success fs-6 me-2">FastAPI</span>
+                <span class="badge bg-warning fs-6">Python 3.11</span>
+            </div>
+            <p class="mb-0 opacity-75">Mini Projet NoSQL - Plateforme E-Learning Distribuée</p>
+            <small class="opacity-50">© 2025 E-LearnX - Démonstration Cassandra + Redis</small>
+        </div>
+    </footer>
+
+    <script>
+        // Variables et état
+        let charts = {};
+        let simulationInterval = null;
+        let eventCount = 0;
+        let uniqueUsers = new Set();
+        let completedCourses = 0;
+        let activeUsers = 45;
+        let totalViews = 1250;
+        let cacheHitRate = 92;
+        
+        // Initialiser les graphiques
+        function initCharts() {
+            const ctx = document.getElementById('activityChart').getContext('2d');
+            
+            charts.activity = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['00:00', '04:00', '08:00', '12:00', '16:00', '20:00', '23:59'],
+                    datasets: [{
+                        label: 'Utilisateurs actifs',
+                        data: [32, 28, 45, 60, 55, 70, 45],
+                        borderColor: '#4361ee',
+                        backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }, {
+                        label: 'Vues de cours',
+                        data: [120, 95, 180, 220, 195, 250, 180],
+                        borderColor: '#f72585',
+                        backgroundColor: 'rgba(247, 37, 133, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: 'white'
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        },
+                        y: {
+                            ticks: { color: 'rgba(255,255,255,0.7)' },
+                            grid: { color: 'rgba(255,255,255,0.1)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Mettre à jour les statistiques
+        function updateStats() {
+            // Mettre à jour les compteurs
+            document.getElementById('active-users').textContent = activeUsers;
+            document.getElementById('total-views').textContent = totalViews.toLocaleString();
+            document.getElementById('courses-completed').textContent = completedCourses;
+            document.getElementById('cache-hit-rate').textContent = cacheHitRate + '%';
+            
+            // Mettre à jour les compteurs d'événements
+            document.getElementById('event-counter').textContent = eventCount;
+            document.getElementById('user-counter').textContent = uniqueUsers.size;
+            document.getElementById('course-counter').textContent = completedCourses;
+        }
+        
+        // Simuler une commande Redis
+        function logRedisCommand(command, result) {
+            const logDiv = document.getElementById('redis-log');
+            const timestamp = new Date().toLocaleTimeString();
+            
+            const logEntry = `<div class="text-success">
+                <span class="text-muted">${timestamp}</span> > ${command}
+            </div>`;
+            
+            if (result) {
+                logEntry += `<div class="text-warning ms-3">← ${result}</div>`;
+            }
+            
+            logDiv.innerHTML = logEntry + logDiv.innerHTML;
+            
+            // Limiter à 10 entrées
+            const entries = logDiv.querySelectorAll('div');
+            if (entries.length > 20) {
+                entries[entries.length - 1].remove();
+            }
+        }
+        
+        // Générer un événement aléatoire
+        function genererEvenement(type) {
+            eventCount++;
+            
+            switch(type) {
+                case 'vue':
+                    totalViews++;
+                    logRedisCommand(`INCR stats:views:total`, `(integer) ${totalViews}`);
+                    break;
+                    
+                case 'user':
+                    const userId = `user_${Math.floor(Math.random() * 1000)}`;
+                    uniqueUsers.add(userId);
+                    activeUsers = uniqueUsers.size + Math.floor(Math.random() * 20);
+                    logRedisCommand(`SADD stats:unique_users ${userId}`, `(integer) 1`);
+                    break;
+                    
+                case 'completion':
+                    completedCourses++;
+                    const courseId = ['cassandra', 'redis', 'fastapi', 'python'][Math.floor(Math.random() * 4)];
+                    logRedisCommand(`ZINCRBY courses:completed 1 ${courseId}`, `"${courseId}"`);
+                    break;
+            }
+            
+            // Mettre à jour le cache hit rate (fluctue légèrement)
+            cacheHitRate = 90 + Math.floor(Math.random() * 8);
+            
+            // Mettre à jour les statistiques
+            updateStats();
+            
+            // Mettre à jour le graphique
+            if (charts.activity) {
+                const lastData = charts.activity.data.datasets[0].data;
+                lastData[lastData.length - 1] = activeUsers;
+                
+                const lastViews = charts.activity.data.datasets[1].data;
+                lastViews[lastViews.length - 1] = totalViews % 300;
+                
+                charts.activity.update();
+            }
+            
+            // Mettre à jour le top des cours
+            updateTopCourses();
+        }
+        
+        // Mettre à jour le top des cours
+        function updateTopCourses() {
+            const courses = [
+                { name: "Introduction à Cassandra", score: 150 + Math.floor(Math.random() * 50) },
+                { name: "Redis Avancé", score: 120 + Math.floor(Math.random() * 40) },
+                { name: "FastAPI Complet", score: 95 + Math.floor(Math.random() * 30) },
+                { name: "Python NoSQL", score: 80 + Math.floor(Math.random() * 25) },
+                { name: "Architecture Distribuée", score: 65 + Math.floor(Math.random() * 20) }
+            ];
+            
+            // Trier par score
+            courses.sort((a, b) => b.score - a.score);
+            
+            const container = document.getElementById('top-courses');
+            let html = '';
+            
+            courses.forEach((course, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : '📊';
+                html += `
+                    <div class="leaderboard-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="me-2">${medal}</span>
+                                <strong>${course.name}</strong>
+                            </div>
+                            <div class="text-warning">
+                                ${course.score} pts
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+        
+        // Simuler un flux de données
+        function simulerFluxDonnees() {
+            logRedisCommand('--- Début du flux de données ---', null);
+            
+            // Simuler plusieurs événements
+            setTimeout(() => genererEvenement('vue'), 500);
+            setTimeout(() => genererEvenement('user'), 1000);
+            setTimeout(() => genererEvenement('completion'), 1500);
+            setTimeout(() => genererEvenement('vue'), 2000);
+            setTimeout(() => genererEvenement('vue'), 2500);
+            
+            logRedisCommand('SETEX stats:dashboard 5 "{"updated": true}"', 'OK');
+            logRedisCommand('ZREVRANGE courses:popularity 0 4 WITHSCORES', '1) "cassandra"\n2) "165"');
+        }
+        
+        // Démarrer la simulation automatique
+        function demarrerSimulationAuto() {
+            if (simulationInterval) return;
+            
+            logRedisCommand('--- Démarrage simulation auto ---', null);
+            
+            simulationInterval = setInterval(() => {
+                const events = ['vue', 'user', 'completion'];
+                const randomEvent = events[Math.floor(Math.random() * events.length)];
+                genererEvenement(randomEvent);
+            }, 1500);
+        }
+        
+        // Arrêter la simulation
+        function arreterSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+                logRedisCommand('--- Simulation arrêtée ---', null);
+            }
+        }
+        
+        // Effacer le journal Redis
+        function clearRedisLog() {
+            document.getElementById('redis-log').innerHTML = 
+                '<div class="text-muted">$ Journal effacé. En attente de nouvelles commandes...</div>';
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            // Initialiser les graphiques
+            initCharts();
+            
+            // Initialiser les statistiques
+            updateStats();
+            updateTopCourses();
+            
+            // Journal initial
+            logRedisCommand('CONNECT', 'Connected to Redis at 127.0.0.1:6379');
+            logRedisCommand('PING', 'PONG');
+            logRedisCommand('INFO stats', 'redis_version:6.2.6\nconnected_clients:42');
+            
+            // Démarrer une simulation légère
+            setTimeout(() => {
+                genererEvenement('vue');
+                genererEvenement('user');
+            }, 1000);
+            
+            // Animation des cartes
+            const cards = document.querySelectorAll('.stat-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

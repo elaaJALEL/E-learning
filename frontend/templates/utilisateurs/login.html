@@ -1,0 +1,159 @@
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            align-items: center;
+        }
+        .login-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .btn-login {
+            background: var(--accent);
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            color: white;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-login:hover {
+            background: white;
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .form-control {
+            background: rgba(255, 255, 255, 0.15);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 12px;
+        }
+        .form-control:focus {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--accent);
+            color: white;
+            box-shadow: 0 0 0 3px rgba(247, 37, 133, 0.25);
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-md-6 col-lg-5">
+                <div class="login-card">
+                    <div class="text-center mb-5">
+                        <a href="/" class="text-decoration-none">
+                            <i class="fas fa-graduation-cap fa-3x mb-3 text-white"></i>
+                            <h1 class="text-white">E-LearnX</h1>
+                        </a>
+                        <p class="text-white-50">Connectez-vous à votre espace</p>
+                    </div>
+                    
+                    <form method="POST" action="/login">
+                        <div class="mb-4">
+                            <label class="form-label">Email</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-envelope text-white-50"></i>
+                                </span>
+                                <input type="email" class="form-control border-start-0" name="email" 
+                                       placeholder="votre@email.com" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label class="form-label">Mot de passe</label>
+                            <div class="input-group">
+                                <span class="input-group-text bg-transparent border-end-0">
+                                    <i class="fas fa-lock text-white-50"></i>
+                                </span>
+                                <input type="password" class="form-control border-start-0" name="password" 
+                                       placeholder="Votre mot de passe" required>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4 form-check">
+                            <input type="checkbox" class="form-check-input" id="remember">
+                            <label class="form-check-label" for="remember">Se souvenir de moi</label>
+                            <a href="#" class="float-end text-white-50">Mot de passe oublié?</a>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-login mb-4">
+                            <i class="fas fa-sign-in-alt me-2"></i>Se connecter
+                        </button>
+                        
+                        <div class="text-center">
+                            <p class="text-white-50 mb-0">Pas encore de compte?</p>
+                            <a href="/inscription/apprenant" class="text-white fw-bold">
+                                S'inscrire comme apprenant
+                            </a>
+                            <span class="text-white-50 mx-2">|</span>
+                            <a href="/inscription/tuteur" class="text-white fw-bold">
+                                Devenir tuteur
+                            </a>
+                        </div>
+                    </form>
+                    
+                    <!-- Simulation Redis -->
+                    <div class="mt-5 pt-4 border-top border-white border-opacity-25">
+                        <h6 class="text-center mb-3">
+                            <i class="fas fa-bolt me-2 text-warning"></i>Simulation Redis
+                        </h6>
+                        <div class="alert alert-info bg-transparent border-info small">
+                            <p class="mb-2">À la connexion, Redis serait utilisé pour:</p>
+                            <ol class="mb-0 ps-3">
+                                <li>Stocker la session: <code>SETEX session:user_id 3600 {user_data}</code></li>
+                                <li>Mettre à jour les stats: <code>INCR stats:logins:daily</code></li>
+                                <li>Gérer les connexions actives: <code>SADD active_users user_id</code></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="/" class="text-white-50">
+                        <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simulation de connexion
+        document.querySelector('form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Simuler une connexion réussie
+            alert('✅ Connexion simulée avec succès!\n\nEn production:\n1. Vérification des identifiants\n2. Création session Redis\n3. Redirection vers dashboard');
+            
+            // Redirection après 1 seconde
+            setTimeout(() => {
+                window.location.href = '/dashboard/apprenant';
+            }, 1000);
+        });
+    </script>
+</body>
+</html>

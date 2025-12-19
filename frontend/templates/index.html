@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-LearnX</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .hero-section {
+            padding: 100px 0;
+            text-align: center;
+        }
+        .card {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            transition: transform 0.3s;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-10px);
+        }
+        .tech-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+        }
+        .btn-elearnx {
+            background: var(--accent);
+            border: none;
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-elearnx:hover {
+            background: white;
+            color: var(--accent);
+            transform: scale(1.05);
+        }
+        .feature-box {
+            padding: 30px;
+            border-radius: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            margin-bottom: 30px;
+        }
+        .demo-card {
+            cursor: pointer;
+            height: 100%;
+        }
+        .demo-card:hover .card-body {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8);
+            margin: 0 10px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav-link:hover, .nav-link.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap fa-2x me-2"></i>
+                <span class="h2">E-LearnX</span>
+            </a>
+            <div class="navbar-nav flex-row">
+                <a class="nav-link active" href="/">Accueil</a>
+                <a class="nav-link" href="/cours/list">Cours</a>
+                <a class="nav-link" href="/login">Connexion</a>
+                <a class="nav-link" href="/register">Inscription</a>
+                <a class="nav-link" href="/dashboard/admin">Admin</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <h1 class="display-1 fw-bold mb-4">🎓 E-LearnX</h1>
+            <p class="lead fs-3 mb-5">Plateforme e-learning distribuée avec <span class="text-warning">Cassandra</span> et <span class="text-info">Redis</span></p>
+            
+            <div class="row justify-content-center mb-5">
+                <div class="col-md-8">
+                    <div class="feature-box">
+                        <h3 class="mb-4">💡 Architecture NoSQL Moderne</h3>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-white text-primary rounded-circle p-3 me-3">
+                                        <i class="fas fa-database fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">Apache Cassandra</h5>
+                                        <p class="mb-0 opacity-75">Stockage distribué persistant</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="d-flex align-items-center mb-3">
+                                    <div class="bg-white text-danger rounded-circle p-3 me-3">
+                                        <i class="fas fa-bolt fa-2x"></i>
+                                    </div>
+                                    <div>
+                                        <h5 class="mb-0">Redis Cache</h5>
+                                        <p class="mb-0 opacity-75">Performances ultra-rapides</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex gap-3 justify-content-center">
+                <a href="/cours/list" class="btn btn-light btn-lg px-4">
+                    <i class="fas fa-book me-2"></i>Explorer les cours
+                </a>
+                <a href="/inscription/apprenant" class="btn btn-outline-light btn-lg px-4">
+                    <i class="fas fa-user-plus me-2"></i>S'inscrire
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section class="py-5">
+        <div class="container">
+            <h2 class="text-center mb-5">🚀 Scénario de Démonstration</h2>
+            
+            <div class="row g-4">
+                <!-- Carte 1: Création Cours -->
+                <div class="col-md-4">
+                    <a href="/demo/creation-cours" class="text-decoration-none demo-card">
+                        <div class="card h-100 bg-dark text-white">
+                            <div class="card-body text-center p-4">
+                                <div class="tech-icon text-primary">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                                <h4>1. Création Cours</h4>
+                                <p class="mb-3">Tuteur ajoute un cours → écriture dans Cassandra</p>
+                                <small class="text-muted d-block mb-2">INSERT INTO cours (...) VALUES (...)</small>
+                                <span class="badge bg-primary">Voir la démo →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Carte 2: Consultation -->
+                <div class="col-md-4">
+                    <a href="/demo/consultation" class="text-decoration-none demo-card">
+                        <div class="card h-100 bg-dark text-white">
+                            <div class="card-body text-center p-4">
+                                <div class="tech-icon text-success">
+                                    <i class="fas fa-book-reader"></i>
+                                </div>
+                                <h4>2. Consultation</h4>
+                                <p class="mb-3">Apprenant consulte → lecture Cassandra + cache Redis</p>
+                                <small class="text-muted d-block mb-2">SELECT + SETEX cache</small>
+                                <span class="badge bg-success">Voir la démo →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Carte 3: Cache Redis -->
+                <div class="col-md-4">
+                    <a href="/demo/cache" class="text-decoration-none demo-card">
+                        <div class="card h-100 bg-dark text-white">
+                            <div class="card-body text-center p-4">
+                                <div class="tech-icon text-warning">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <h4>3. Cache Redis</h4>
+                                <p class="mb-3">Consultation suivante → lecture directe depuis Redis</p>
+                                <small class="text-muted d-block mb-2">GET depuis cache mémoire</small>
+                                <span class="badge bg-warning">Voir la démo →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="row g-4 mt-3">
+                <!-- Carte 4: Progression -->
+                <div class="col-md-6">
+                    <a href="/demo/progression" class="text-decoration-none demo-card">
+                        <div class="card h-100 bg-dark text-white">
+                            <div class="card-body text-center p-4">
+                                <div class="tech-icon text-info">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <h4>4. Progression</h4>
+                                <p class="mb-3">Mise à jour progression → Cassandra + cache Redis</p>
+                                <small class="text-muted d-block mb-2">UPDATE progression + cache</small>
+                                <span class="badge bg-info">Voir la démo →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+                
+                <!-- Carte 5: Statistiques -->
+                <div class="col-md-6">
+                    <a href="/demo/statistiques" class="text-decoration-none demo-card">
+                        <div class="card h-100 bg-dark text-white">
+                            <div class="card-body text-center p-4">
+                                <div class="tech-icon text-danger">
+                                    <i class="fas fa-chart-bar"></i>
+                                </div>
+                                <h4>5. Statistiques</h4>
+                                <p class="mb-3">Visualisation stats → données Redis temps réel</p>
+                                <small class="text-muted d-block mb-2">INCR vues + ZADD populaire</small>
+                                <span class="badge bg-danger">Voir la démo →</span>
+                            </div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+            
+            <!-- Bouton pour voir tous les dashboards -->
+            <div class="text-center mt-5">
+                <div class="d-flex gap-3 justify-content-center">
+                    <a href="/dashboard/apprenant" class="btn btn-outline-light">
+                        <i class="fas fa-user-graduate me-2"></i>Dashboard Apprenant
+                    </a>
+                    <a href="/dashboard/tuteur" class="btn btn-outline-light">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>Dashboard Tuteur
+                    </a>
+                    <a href="/dashboard/admin" class="btn btn-outline-light">
+                        <i class="fas fa-cogs me-2"></i>Dashboard Admin
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- API Status -->
+    <section class="py-5">
+        <div class="container">
+            <div class="card bg-dark text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h3><i class="fas fa-server me-2"></i>État du Système</h3>
+                            <p class="mb-0">Vérifiez la connexion à Cassandra et Redis en temps réel</p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <button onclick="checkHealth()" class="btn btn-primary btn-lg">
+                                <i class="fas fa-heartbeat me-2"></i>Vérifier Santé
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div id="health-result" class="mt-4"></div>
+                    
+                    <div class="mt-4">
+                        <h5>📊 Endpoints API:</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            <a href="/health" class="btn btn-sm btn-outline-primary">/health</a>
+                            <a href="/api/v1/cours" class="btn btn-sm btn-outline-success">/api/v1/cours</a>
+                            <a href="/api/v1/statistiques" class="btn btn-sm btn-outline-warning">/api/v1/statistiques</a>
+                            <a href="/docs" class="btn btn-sm btn-outline-info" target="_blank">/docs (Swagger)</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="py-4 text-center">
+        <div class="container">
+            <div class="mb-3">
+                <span class="badge bg-primary fs-6 me-2">Cassandra</span>
+                <span class="badge bg-danger fs-6 me-2">Redis</span>
+                <span class="badge bg-success fs-6 me-2">FastAPI</span>
+                <span class="badge bg-warning fs-6">Python 3.11</span>
+            </div>
+            <p class="mb-0 opacity-75">Mini Projet NoSQL - Plateforme E-Learning Distribuée</p>
+            <small class="opacity-50">© 2025 E-LearnX - Démonstration Cassandra + Redis</small>
+        </div>
+    </footer>
+
+    <script>
+    async function checkHealth() {
+        const resultDiv = document.getElementById('health-result');
+        resultDiv.innerHTML = `
+            <div class="alert alert-info">
+                <div class="d-flex align-items-center">
+                    <div class="spinner-border spinner-border-sm me-2"></div>
+                    <span>Vérification des services en cours...</span>
+                </div>
+            </div>`;
+        
+        try {
+            const response = await fetch('/health');
+            const data = await response.json();
+            
+            let html = '<div class="row">';
+            
+            // Cassandra
+            html += `<div class="col-md-6">
+                <div class="card ${data.cassandra === 'connected' ? 'bg-success' : 'bg-warning'} text-white mb-3">
+                    <div class="card-body text-center">
+                        <i class="fas fa-database fa-3x mb-3"></i>
+                        <h5>Apache Cassandra</h5>
+                        <h2>${data.cassandra === 'connected' ? '✅' : '⚠️'}</h2>
+                        <p>${data.cassandra}</p>
+                    </div>
+                </div>
+            </div>`;
+            
+            // Redis
+            html += `<div class="col-md-6">
+                <div class="card ${data.redis === 'connected' ? 'bg-success' : 'bg-warning'} text-white mb-3">
+                    <div class="card-body text-center">
+                        <i class="fas fa-bolt fa-3x mb-3"></i>
+                        <h5>Redis</h5>
+                        <h2>${data.redis === 'connected' ? '✅' : '⚠️'}</h2>
+                        <p>${data.redis}</p>
+                    </div>
+                </div>
+            </div>`;
+            
+            html += '</div>';
+            
+            // Status global
+            html += `<div class="alert ${data.status === 'healthy' ? 'alert-success' : 'alert-warning'} mt-3">
+                <h5><i class="fas ${data.status === 'healthy' ? 'fa-check-circle' : 'fa-exclamation-triangle'} me-2"></i>
+                Status Global: ${data.status.toUpperCase()}</h5>
+                <p class="mb-0">Version: ${data.version} | API: ${data.api}</p>
+            </div>`;
+            
+            resultDiv.innerHTML = html;
+        } catch (error) {
+            resultDiv.innerHTML = `<div class="alert alert-danger">
+                <h5><i class="fas fa-exclamation-triangle"></i> Erreur de connexion</h5>
+                <p>${error.message}</p>
+            </div>`;
+        }
+    }
+    
+    // Vérifier automatiquement au chargement
+    document.addEventListener('DOMContentLoaded', checkHealth);
+    
+    // Animation pour les cartes de démo
+    document.addEventListener('DOMContentLoaded', function() {
+        const demoCards = document.querySelectorAll('.demo-card');
+        demoCards.forEach((card, index) => {
+            card.style.opacity = '0';
+            card.style.transform = 'translateY(20px)';
+            
+            setTimeout(() => {
+                card.style.transition = 'all 0.5s ease';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }, 300 + (index * 100));
+        });
+    });
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

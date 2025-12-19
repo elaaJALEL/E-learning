@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  cassandra:
+    image: cassandra:4.1
+    container_name: elearnx-cassandra
+    ports:
+      - "9042:9042"
+    environment:
+      - CASSANDRA_CLUSTER_NAME=E-LearnX-Cluster
+      - CASSANDRA_START_RPC=true
+    volumes:
+      - ./data/cassandra:/var/lib/cassandra
+      - ./init_cassandra.cql:/init_cassandra.cql
+    healthcheck:
+      test: ["CMD-SHELL", "[ $$(nodetool statusgossip) = running ]"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: elearnx-redis
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes --requirepass elearnx123  # Mot de passe optionnel
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  cassandra_data:
+    driver: local
+  redis_data:
+    driver: local

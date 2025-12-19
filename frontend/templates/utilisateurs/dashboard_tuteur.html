@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --success: #4cc9f0;
+            --warning: #f8961e;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+        }
+        .dashboard-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 25px;
+            transition: transform 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+        }
+        .nav-link {
+            color: rgba(255, 255, 255, 0.8) !important;
+            transition: color 0.3s;
+        }
+        .nav-link:hover {
+            color: white !important;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--success);
+        }
+        .badge-pill {
+            background: var(--accent);
+            padding: 5px 15px;
+            border-radius: 20px;
+        }
+        .table-custom {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        .table-custom th {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+        }
+        .table-custom td {
+            border: none;
+            vertical-align: middle;
+        }
+        .btn-tutor {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+        .btn-tutor:hover {
+            background: #ff0676;
+            transform: scale(1.05);
+        }
+        .notification-badge {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff0000;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap fa-2x me-2"></i>
+                <span class="h2">E-LearnX - Tuteur</span>
+            </a>
+            <div class="navbar-nav flex-row">
+                <div class="position-relative me-3">
+                    <a class="nav-link" href="/dashboard/tutor/notifications">
+                        <i class="fas fa-bell fa-lg"></i>
+                        {% if notifications_count > 0 %}
+                        <span class="notification-badge">{{ notifications_count }}</span>
+                        {% endif %}
+                    </a>
+                </div>
+                <a class="nav-link active me-3" href="/dashboard/tutor">
+                    <i class="fas fa-chalkboard-teacher me-1"></i>Dashboard
+                </a>
+                <a class="nav-link me-3" href="/dashboard/tutor/cours">
+                    <i class="fas fa-book me-1"></i>Mes Cours
+                </a>
+                <a class="nav-link me-3" href="/dashboard/tutor/eleves">
+                    <i class="fas fa-users me-1"></i>Élèves
+                </a>
+                <a class="nav-link" href="/profile">
+                    <i class="fas fa-user me-1"></i>Profil
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <h1 class="mb-4">👨‍🏫 Dashboard Tuteur</h1>
+        <p class="lead mb-5">Bienvenue, {{ tuteur_nom }} ! Gérez vos cours et suivez vos élèves.</p>
+        
+        <!-- Statistiques -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-book fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.cours_actifs }}</div>
+                    <p>Cours Actifs</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-users fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.eleves_total }}</div>
+                    <p>Élèves Totaux</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-comments fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.messages_non_lus }}</div>
+                    <p>Messages Non Lus</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <i class="fas fa-chart-line fa-2x mb-3"></i>
+                    <div class="stat-number">{{ stats.taux_reussite }}%</div>
+                    <p>Taux de Réussite</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Cours à gérer -->
+        <div class="dashboard-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h3><i class="fas fa-tasks me-2"></i>Cours à Gérer</h3>
+                <a href="/dashboard/tutor/cours/creer" class="btn btn-tutor">
+                    <i class="fas fa-plus me-1"></i>Créer un Cours
+                </a>
+            </div>
+            
+            <div class="table-responsive">
+                <table class="table table-custom">
+                    <thead>
+                        <tr>
+                            <th>Titre du Cours</th>
+                            <th>Élèves Inscrits</th>
+                            <th>Progression Moyenne</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cours in cours_a_gerer %}
+                        <tr>
+                            <td>
+                                <strong>{{ cours.titre }}</strong><br>
+                                <small class="text-white-50">{{ cours.categorie }}</small>
+                            </td>
+                            <td>{{ cours.eleves_inscrits }}</td>
+                            <td>
+                                <div class="progress" style="height: 10px;">
+                                    <div class="progress-bar bg-success" style="width: {{ cours.progression_moyenne }}%"></div>
+                                </div>
+                                <small>{{ cours.progression_moyenne }}%</small>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="/dashboard/tutor/cours/{{ cours.id }}" class="btn btn-sm btn-light">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="/dashboard/tutor/cours/{{ cours.id }}/modifier" class="btn btn-sm btn-light">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <a href="/dashboard/tutor/cours/{{ cours.id }}/rapport" class="btn btn-sm btn-light">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <!-- Demandes en attente -->
+        <div class="dashboard-card">
+            <h3><i class="fas fa-clock me-2"></i>Demandes en Attente</h3>
+            {% if demandes_en_attente %}
+                {% for demande in demandes_en_attente %}
+                <div class="card bg-transparent mt-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start">
+                            <div>
+                                <h5>{{ demande.eleve_nom }} - {{ demande.cours_titre }}</h5>
+                                <p class="mb-2">{{ demande.message }}</p>
+                                <small class="text-white-50">Demandé le {{ demande.date }}</small>
+                            </div>
+                            <div class="btn-group">
+                                <button class="btn btn-success btn-sm" onclick="accepterDemande({{ demande.id }})">
+                                    <i class="fas fa-check"></i> Accepter
+                                </button>
+                                <button class="btn btn-danger btn-sm" onclick="refuserDemande({{ demande.id }})">
+                                    <i class="fas fa-times"></i> Refuser
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-center text-white-50 mt-3">Aucune demande en attente</p>
+            {% endif %}
+        </div>
+        
+        <!-- Élèves nécessitant de l'attention -->
+        <div class="dashboard-card">
+            <h3><i class="fas fa-exclamation-triangle me-2"></i>Élèves Nécessitant de l'Attention</h3>
+            {% if eleves_attention %}
+                <div class="row">
+                    {% for eleve in eleves_attention %}
+                    <div class="col-md-6">
+                        <div class="card bg-transparent mt-3">
+                            <div class="card-body">
+                                <div class="d-flex align-items-center">
+                                    <div class="me-3">
+                                        <i class="fas fa-user-circle fa-3x"></i>
+                                    </div>
+                                    <div class="flex-grow-1">
+                                        <h5>{{ eleve.nom }}</h5>
+                                        <p class="mb-1">{{ eleve.cours }} - Progression: {{ eleve.progression }}%</p>
+                                        <div class="progress" style="height: 5px;">
+                                            <div class="progress-bar bg-warning" style="width: {{ eleve.progression }}%"></div>
+                                        </div>
+                                        <small class="text-warning">{{ eleve.raison }}</small>
+                                    </div>
+                                    <a href="/dashboard/tutor/messages/{{ eleve.id }}" class="btn btn-tutor btn-sm">
+                                        <i class="fas fa-envelope"></i> Contacter
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-center text-white-50 mt-3">Tous vos élèves progressent bien !</p>
+            {% endif %}
+        </div>
+        
+        <!-- Prochaines sessions -->
+        <div class="dashboard-card">
+            <h3><i class="fas fa-calendar-alt me-2"></i>Prochaines Sessions de Tutorat</h3>
+            <div class="row">
+                {% for session in prochaines_sessions %}
+                <div class="col-md-4">
+                    <div class="card bg-transparent mt-3">
+                        <div class="card-body">
+                            <h5>{{ session.titre }}</h5>
+                            <p class="mb-1">
+                                <i class="fas fa-calendar me-1"></i>
+                                {{ session.date }} à {{ session.heure }}
+                            </p>
+                            <p class="mb-2">
+                                <i class="fas fa-users me-1"></i>
+                                {{ session.participants }} participants
+                            </p>
+                            <a href="{{ session.lien }}" class="btn btn-tutor btn-sm w-100">
+                                <i class="fas fa-video me-1"></i> Rejoindre la Session
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Actions rapides -->
+        <div class="dashboard-card">
+            <h3><i class="fas fa-bolt me-2"></i>Actions Rapides</h3>
+            <div class="row text-center mt-3">
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/tutor/cours/creer" class="btn btn-tutor w-100">
+                        <i class="fas fa-plus-circle fa-2x mb-2"></i><br>
+                        Nouveau Cours
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/tutor/quiz/creer" class="btn btn-tutor w-100">
+                        <i class="fas fa-question-circle fa-2x mb-2"></i><br>
+                        Créer un Quiz
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/tutor/rapports" class="btn btn-tutor w-100">
+                        <i class="fas fa-chart-pie fa-2x mb-2"></i><br>
+                        Voir Rapports
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="/dashboard/tutor/planifier" class="btn btn-tutor w-100">
+                        <i class="fas fa-calendar-plus fa-2x mb-2"></i><br>
+                        Planifier Session
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="d-flex justify-content-between mt-4">
+            <a href="/" class="btn btn-light">
+                <i class="fas fa-arrow-left me-2"></i>Retour à l'accueil
+            </a>
+            <a href="/dashboard/tutor/rapport-mensuel" class="btn btn-outline-light">
+                <i class="fas fa-file-download me-2"></i>Télécharger Rapport Mensuel
+            </a>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        function accepterDemande(demandeId) {
+            fetch(`/dashboard/tutor/demandes/${demandeId}/accepter`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+        
+        function refuserDemande(demandeId) {
+            fetch(`/dashboard/tutor/demandes/${demandeId}/refuser`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    location.reload();
+                }
+            });
+        }
+        
+        // Auto-refresh toutes les 2 minutes
+        setTimeout(() => {
+            location.reload();
+        }, 120000);
+    </script>
+</body>
+</html>

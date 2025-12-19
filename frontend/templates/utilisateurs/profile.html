@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ title }}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+        }
+        body {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            min-height: 100vh;
+            color: white;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .profile-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+        .profile-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .avatar {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(45deg, var(--accent), var(--primary));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 3rem;
+        }
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            height: 100%;
+        }
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .btn-edit {
+            background: var(--accent);
+            border: none;
+            color: white;
+            padding: 10px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        .btn-edit:hover {
+            background: white;
+            color: var(--accent);
+            transform: translateY(-2px);
+        }
+        .info-item {
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+        .progress {
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+        .progress-bar {
+            background: var(--accent);
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-graduation-cap fa-2x me-2"></i>
+                <span class="h2">E-LearnX</span>
+            </a>
+            <div class="navbar-nav">
+                <a class="nav-link" href="/dashboard/apprenant">Dashboard</a>
+                <a class="nav-link" href="/cours/list">Cours</a>
+                <a class="nav-link active" href="/profile">Profil</a>
+                <a class="nav-link" href="/">Déconnexion</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="profile-card">
+                    <!-- En-tête du profil -->
+                    <div class="profile-header">
+                        <div class="avatar">
+                            <i class="fas fa-user"></i>
+                        </div>
+                        <h1 class="mb-2">{{ user.nom }}</h1>
+                        <p class="text-white-50 mb-4">{{ user.email }}</p>
+                        <span class="badge bg-primary fs-6 px-3 py-2">
+                            <i class="fas fa-user-tag me-2"></i>{{ user.role }}
+                        </span>
+                    </div>
+                    
+                    <div class="row mb-5">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ user.cours_suivis }}</div>
+                                <p>Cours suivis</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number">{{ user.progression_moyenne }}%</div>
+                                <p>Progression moyenne</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number">42h</div>
+                                <p>Temps d'étude</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-number">7</div>
+                                <p>Streak actuel</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <!-- Informations personnelles -->
+                        <div class="col-md-6">
+                            <h4 class="mb-4">
+                                <i class="fas fa-info-circle me-2"></i>Informations personnelles
+                            </h4>
+                            
+                            <div class="info-item">
+                                <small class="text-white-50 d-block">Nom complet</small>
+                                <div class="fw-bold">{{ user.nom }}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <small class="text-white-50 d-block">Email</small>
+                                <div class="fw-bold">{{ user.email }}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <small class="text-white-50 d-block">Rôle</small>
+                                <div class="fw-bold">{{ user.role }}</div>
+                            </div>
+                            
+                            <div class="info-item">
+                                <small class="text-white-50 d-block">Membre depuis</small>
+                                <div class="fw-bold">{{ user.inscrit_depuis }}</div>
+                            </div>
+                            
+                            <button class="btn btn-edit w-100 mt-3">
+                                <i class="fas fa-edit me-2"></i>Modifier le profil
+                            </button>
+                        </div>
+                        
+                        <!-- Progression récente -->
+                        <div class="col-md-6">
+                            <h4 class="mb-4">
+                                <i class="fas fa-chart-line me-2"></i>Progression récente
+                            </h4>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Introduction à Cassandra</span>
+                                    <span class="fw-bold">75%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>FastAPI Avancé</span>
+                                    <span class="fw-bold">30%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 30%"></div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Redis pour Débutants</span>
+                                    <span class="fw-bold">10%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar" style="width: 10%"></div>
+                                </div>
+                            </div>
+                            
+                            <!-- Simulation de données -->
+                            <div class="info-item mt-4">
+                                <h6>
+                                    <i class="fas fa-database me-2 text-primary"></i>Source des données
+                                </h6>
+                                <p class="small mb-2">
+                                    Ces informations viennent de:
+                                </p>
+                                <ul class="small mb-0 ps-3">
+                                    <li><strong>Cassandra:</strong> Données persistantes du profil</li>
+                                    <li><strong>Redis:</strong> Progression en temps réel (cache)</li>
+                                    <li><strong>Redis:</strong> Sessions actives et statistiques</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Actions -->
+                    <div class="row mt-5">
+                        <div class="col-md-6">
+                            <div class="card bg-transparent border-white border-opacity-25">
+                                <div class="card-body">
+                                    <h5>
+                                        <i class="fas fa-shield-alt me-2 text-warning"></i>Sécurité
+                                    </h5>
+                                    <button class="btn btn-outline-light w-100 mt-2">
+                                        <i class="fas fa-key me-2"></i>Changer le mot de passe
+                                    </button>
+                                    <button class="btn btn-outline-light w-100 mt-2">
+                                        <i class="fas fa-lock me-2"></i>Authentification à deux facteurs
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="card bg-transparent border-white border-opacity-25">
+                                <div class="card-body">
+                                    <h5>
+                                        <i class="fas fa-cog me-2 text-info"></i>Préférences
+                                    </h5>
+                                    <button class="btn btn-outline-light w-100 mt-2">
+                                        <i class="fas fa-bell me-2"></i>Notifications
+                                    </button>
+                                    <button class="btn btn-outline-light w-100 mt-2">
+                                        <i class="fas fa-palette me-2"></i>Apparence
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <a href="/dashboard/apprenant" class="text-white-50">
+                        <i class="fas fa-arrow-left me-2"></i>Retour au dashboard
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Simulation de modification de profil
+        document.querySelector('.btn-edit').addEventListener('click', function() {
+            alert('🔄 Simulation de modification de profil\n\nEn production:\n1. Mise à jour dans Cassandra\n2. Invalidation cache Redis\n3. Actualisation de la session');
+        });
+        
+        // Animation des cartes de statistiques
+        document.addEventListener('DOMContentLoaded', function() {
+            const statCards = document.querySelectorAll('.stat-card');
+            statCards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    card.style.transition = 'all 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, index * 200);
+            });
+        });
+    </script>
+</body>
+</html>
